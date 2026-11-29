@@ -1,12 +1,12 @@
-// HISBAN Bio offline cache: network first, cached copy when there is no network
-const CACHE = "hisban-bio-1.0.2";
-const FILES = ["./", "./index.html", "./hisban-core.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+// HISBAN Clock offline cache: network first, cached copy when there is no network
+const CACHE = "hisban-clock-1.1.1";
+const FILES = ["./", "./index.html", "./hisban-core.js", "./manifest.json", "./privacy.html", "./islamic.html", "./manifest-islamic.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
   self.skipWaiting();
 });
 self.addEventListener("activate", e => e.waitUntil(
-  caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("hisban-bio") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
+  caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("hisban-clock") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
 ));
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
