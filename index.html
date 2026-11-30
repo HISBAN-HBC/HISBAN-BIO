@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#070b1a">
+<meta name="theme-color" content="#0a4fc4">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -31,6 +31,12 @@ body{background:var(--sky);color:var(--ink);font-family:var(--body);font-size:14
   background-image:radial-gradient(ellipse at 50% 0%,#1b2654 0%,transparent 60%),radial-gradient(ellipse at 50% 120%,#3a2a12 0%,transparent 55%)}
 [hidden]{display:none!important}
 #stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.dial svg{filter:drop-shadow(0 0 14px rgba(255,205,90,.55))}
+.card,.tabs,header .sel,.lang,.city,.stat{background:rgba(6,16,52,.82)!important;border-color:rgba(232,190,92,.55)!important;box-shadow:0 4px 18px rgba(4,20,70,.35)}
+.wrap>.page .lbl,.page>section>.lbl,.page>.note,.wrap>.note,h1{text-shadow:0 1px 3px rgba(0,20,70,.8),0 0 8px rgba(0,20,70,.5)}
+.page>.note,.page>section>.lbl{color:#fff}
+.dots i{background:rgba(255,255,255,.45)}
 .wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding-block:16px 40px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   display:flex;flex-direction:column;gap:18px}
@@ -128,7 +134,7 @@ h2{font-family:var(--display);color:var(--gold);font-size:1.15rem;margin:0}
 .cmp.mini{display:flex;flex-direction:column;gap:6px;padding-top:10px;padding-bottom:10px}
 .cmpIcon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid var(--gold);background:rgba(232,190,92,.12);color:var(--gold);border-radius:12px;font:600 .78rem var(--body);cursor:pointer;padding:4px}
 .cmpIcon[aria-expanded="true"]{background:rgba(232,190,92,.28)}
-.cmpPanel{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);grid-template-areas:"h h" "d r" "d l" "b b";gap:6px 10px;align-items:center;margin-top:-6px}
+.cmpPanel{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);grid-template-areas:"t t" "s s" "h h" "d r" "d l" "b b";gap:8px 10px;align-items:center}
 .cmpPanel[hidden]{display:none}
 .cmpPanel .loc-head{grid-area:h}
 .cmpPanel .loc-head h2{font-size:1.05rem}
@@ -142,6 +148,21 @@ h2{font-family:var(--display);color:var(--gold);font-size:1.15rem;margin:0}
 .cmpPanel .cmp-legend i{width:8px;height:8px}
 .cmpPanel #cmpBtn{grid-area:b;padding:8px;font-size:.85rem}
 .cmpPanel .note{display:none}
+.langbar{display:flex;justify-content:flex-end;margin-bottom:-10px}
+.lang{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(232,190,92,.35);background:rgba(10,12,22,.75);border-radius:12px;padding:4px 8px;cursor:pointer}
+.lang select{background:transparent;border:0;color:var(--gold);font:600 .8rem var(--body);cursor:pointer}
+.lang select option{background:#0b1024;color:#eef0f8}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:rgba(10,12,22,.7);border:1px solid rgba(232,190,92,.3);border-radius:14px;padding:4px;position:sticky;top:6px;z-index:5;backdrop-filter:blur(6px)}
+.tabs button{border:0;background:transparent;color:var(--muted);font:600 .78rem var(--body);padding:8px 2px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:rgba(232,190,92,.2);color:var(--gold)}
+.pager{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)))}
+.pager::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;gap:18px;padding-inline:max(16px,env(safe-area-inset-left,0px));min-width:0;box-sizing:border-box}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:-6px}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(232,190,92,.25)}
+.dots i.on{background:var(--gold)}
+.btns.rsb.two{grid-template-columns:1fr 1fr;grid-area:auto}
+.cmpPanel>.dates.cd{grid-area:t}.cmpPanel>.btns.rsb{grid-area:s}
 .dates.cd{margin:0 2px;font-size:.82rem;color:var(--ink);opacity:.85}
 .btns.rsb{display:grid;grid-template-columns:1fr minmax(0,1.05fr) 1fr;gap:6px;align-items:stretch}
 .btns.rsb .btn{min-width:0;padding:6px 4px;font-size:.8rem;line-height:1.3}
@@ -153,25 +174,150 @@ h2{font-family:var(--display);color:var(--gold);font-size:1.15rem;margin:0}
 @media (prefers-reduced-motion:reduce){#stars{display:none}</style>
 </head>
 <body>
-<canvas id="stars"></canvas>
+<canvas id="stars" hidden></canvas>
+<svg id="scene" aria-hidden="true" viewBox="0 0 400 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a4fc4"/><stop offset=".45" stop-color="#1f7fe6"/><stop offset=".68" stop-color="#6cc0fb"/><stop offset=".72" stop-color="#bfe6ff"/>
+    </linearGradient>
+    <linearGradient id="bgLake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fb0f2"/><stop offset=".35" stop-color="#1f74d8"/><stop offset="1" stop-color="#0a3f9e"/>
+    </linearGradient>
+    <radialGradient id="bgSun" cx=".45" cy=".42" r=".6"><stop offset="0" stop-color="#fff6c4"/><stop offset=".45" stop-color="#ffc93a"/><stop offset=".85" stop-color="#f39a12"/><stop offset="1" stop-color="#e07b06"/></radialGradient>
+    <radialGradient id="bgSunGlow"><stop offset="0" stop-color="#ffe27a" stop-opacity=".95"/><stop offset=".5" stop-color="#ffb52e" stop-opacity=".35"/><stop offset="1" stop-color="#ffb52e" stop-opacity="0"/></radialGradient>
+    <radialGradient id="bgMoon" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#cfd4dc"/><stop offset="1" stop-color="#8b929e"/></radialGradient>
+    <radialGradient id="bgSea" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#7fd0ff"/><stop offset=".55" stop-color="#1c7fd6"/><stop offset="1" stop-color="#0b3c8f"/></radialGradient>
+    <radialGradient id="bgAtmo"><stop offset=".86" stop-color="#9fe0ff" stop-opacity="0"/><stop offset=".94" stop-color="#bfeaff" stop-opacity=".8"/><stop offset="1" stop-color="#bfeaff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bgGlint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2b0" stop-opacity=".95"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></linearGradient>
+    <filter id="bgSoft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+    <filter id="bgBlur6"><feGaussianBlur stdDeviation="6"/></filter>
+    <g id="bgCloud" fill="#fff">
+      <ellipse cx="0" cy="0" rx="34" ry="13"/><ellipse cx="-20" cy="5" rx="22" ry="10"/><ellipse cx="22" cy="4" rx="26" ry="11"/>
+      <ellipse cx="-6" cy="-9" rx="18" ry="12"/><ellipse cx="12" cy="-7" rx="15" ry="10"/>
+      <ellipse cx="0" cy="9" rx="44" ry="6" fill="#d9ecff"/>
+    </g>
+    <clipPath id="bgGlobeClip"><circle cx="0" cy="0" r="40"/></clipPath>
+  </defs>
+
+  <rect width="400" height="900" fill="url(#bgSky)"/>
+
+  <!-- clouds on both sides -->
+  <g filter="url(#bgSoft)" opacity=".95">
+    <use href="#bgCloud" transform="translate(18 120) scale(1.1)"/>
+    <use href="#bgCloud" transform="translate(40 175) scale(.75)"/>
+    <use href="#bgCloud" transform="translate(-6 250) scale(1)"/>
+    <use href="#bgCloud" transform="translate(28 330) scale(.7)"/>
+    <use href="#bgCloud" transform="translate(-4 470) scale(.95)"/>
+    <use href="#bgCloud" transform="translate(372 150) scale(1.15)"/>
+    <use href="#bgCloud" transform="translate(395 215) scale(.8)"/>
+    <use href="#bgCloud" transform="translate(386 410) scale(1)"/>
+    <use href="#bgCloud" transform="translate(360 470) scale(.75)"/>
+    <use href="#bgCloud" transform="translate(392 560) scale(1.2)"/>
+    <use href="#bgCloud" transform="translate(320 590) scale(.8)"/>
+    <use href="#bgCloud" transform="translate(70 580) scale(.6)"/>
+    <use href="#bgCloud" transform="translate(205 70) scale(.55)" opacity=".7"/>
+  </g>
+
+  <!-- sun (left) -->
+  <g transform="translate(34 300) scale(.82)">
+    <circle r="70" fill="url(#bgSunGlow)"/>
+    <g stroke="#ffcf4a" stroke-linecap="round" opacity=".9">
+      <path d="M0-56V-44M0 44V56M-56 0H-44M44 0H56M-40-40l8 8M32 32l8 8M-40 40l8-8M32-32l8-8" stroke-width="3"/>
+      <path d="M-21-52l3 9M18 43l3 9M-52 21l9-3M43-18l9-3M21-52l-3 9M-18 43l-3 9M-52-21l9 3M43 18l9 3" stroke-width="2"/>
+    </g>
+    <circle r="30" fill="url(#bgSun)"/>
+    <circle r="30" fill="none" stroke="#fff3b0" stroke-opacity=".6"/>
+  </g>
+
+  <!-- moon (left, lower) -->
+  <g transform="translate(36 476) scale(.85)">
+    <circle r="27" fill="#ffffff" opacity=".25" filter="url(#bgBlur6)"/>
+    <circle r="24" fill="url(#bgMoon)"/>
+    <g fill="#8e95a1" opacity=".55"><circle cx="-7" cy="-6" r="5"/><circle cx="8" cy="4" r="6.5"/><circle cx="-4" cy="11" r="3.2"/><circle cx="10" cy="-10" r="2.6"/><circle cx="-14" cy="5" r="2.4"/></g>
+  </g>
+
+  <!-- globe (right) -->
+  <g transform="translate(370 300) scale(.8)">
+    <circle r="47" fill="url(#bgAtmo)"/>
+    <circle r="40" fill="url(#bgSea)"/>
+    <g clip-path="url(#bgGlobeClip)" fill="#3fa24a">
+      <path d="M-34-22c6-8 16-10 22-6 4 3 1 8-3 9-4 1-6 5-2 8 4 2 3 8-2 9-4 1-6 6-4 10-6-1-12-8-14-14-2-6-1-12 3-16z"/>
+      <path d="M-10 8c6-2 12 1 13 7 1 5-2 10-4 15-2 6-6 10-9 9-3-2-2-8-3-12-1-6-3-9-2-12 1-4 2-6 5-7z" fill="#58b34a"/>
+      <path d="M4-30c6-4 16-4 22 2 5 5 2 9-3 9-4 0-5 4-9 4-5 0-9-4-10-9 0-2 0-4 0-6z" fill="#4dab47"/>
+      <path d="M16-6c5-2 11 0 14 5 2 5-1 11-6 12-5 1-9-3-10-8 0-4 0-7 2-9z" fill="#c8b06a"/>
+    </g>
+    <g fill="#fff" opacity=".75" clip-path="url(#bgGlobeClip)"><ellipse cx="-14" cy="-4" rx="12" ry="2.2" transform="rotate(-20)"/><ellipse cx="14" cy="18" rx="14" ry="2" transform="rotate(15)"/><ellipse cx="2" cy="-18" rx="10" ry="1.8"/></g>
+    <circle r="40" fill="none" stroke="#e6f7ff" stroke-opacity=".7" stroke-width="1.2"/>
+    <ellipse cx="-14" cy="-16" rx="12" ry="7" fill="#fff" opacity=".22" transform="rotate(-30 -14 -16)"/>
+  </g>
+
+  <!-- mountains -->
+  <path d="M-10 655L30 612 52 628 84 590 116 622 140 606 170 640 200 655Z" fill="#7d93b8"/>
+  <path d="M200 655L232 618 256 632 292 584 322 615 350 598 378 622 410 605 410 655Z" fill="#7d93b8"/>
+  <path d="M84 590L74 602 82 604 90 598 98 604 106 600ZM292 584L282 597 290 599 298 593 306 600 314 596ZM350 598L342 607 350 609 357 605 364 609Z" fill="#fff"/>
+  <path d="M30 612L22 621 30 622 38 618ZM232 618L225 626 233 628 240 623Z" fill="#fff" opacity=".9"/>
+  <path d="M-10 662C40 646 90 652 130 650S220 640 270 648 360 640 410 648V668H-10Z" fill="#2f7d3a"/>
+  <path d="M-10 664C40 656 100 660 150 658S260 654 300 660 370 654 410 660V670H-10Z" fill="#1f5f2c"/>
+
+  <!-- lake -->
+  <rect y="668" width="400" height="232" fill="url(#bgLake)"/>
+  <g opacity=".45" fill="#2f7d3a"><path d="M-10 668H410V676C350 674 300 680 250 676S140 680 90 676-10 678-10 678Z"/></g>
+  <g stroke="#ffffff" stroke-opacity=".35" stroke-linecap="round">
+    <path d="M20 700h40M100 712h60M250 704h50M320 722h40M40 740h70M180 748h50M280 760h70M60 790h50M150 810h80M300 800h60M30 840h60M230 850h70" stroke-width="1.4"/>
+  </g>
+  <g transform="translate(36 670)">
+    <rect x="-9" y="0" width="18" height="150" fill="url(#bgGlint)" opacity=".8"/>
+    <rect x="-3" y="0" width="6" height="200" fill="url(#bgGlint)"/>
+  </g>
+  <ellipse cx="36" cy="668" rx="34" ry="5" fill="#fff1b8" opacity=".85" filter="url(#bgSoft)"/>
+</svg>
 <div class="wrap">
+  <div class="langbar"><label class="lang" for="lang" title="اللغة"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.8" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.5 3 3 6 6 7M11 5c-.5 3-3 6-6 7"/><path d="M13 20l4-9 4 9M14.5 17h5"/></svg><select id="lang" aria-label="اللغة"></select></label></div>
   <header>
     <label class="sel" for="country" title="الدولة"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></svg><select id="country" aria-label="الدولة"></select></label>
     <h1>ساعة حُسبان</h1>
     <label class="sel end" for="city" title="المدينة"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" aria-hidden="true"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg><select id="city" aria-label="المدينة"></select></label>
   </header>
-  <section class="card cmp mini" aria-label="البوصلة والشروق والغروب">
+  <nav class="tabs" role="tablist" aria-label="صفحات التطبيق">
+    <button role="tab" data-p="0" aria-selected="true">🕒 الساعة</button>
+    <button role="tab" data-p="1" aria-selected="false">🗺️ الخريطة</button>
+    <button role="tab" data-p="2" aria-selected="false">🧭 البوصلة</button>
+    <button role="tab" data-p="3" aria-selected="false">📍 الإحداثيات</button>
+  </nav>
+  <div class="pager" id="pager">
+    <div class="page" role="tabpanel" aria-label="الساعة">
+  <div class="dial"><svg id="dial" viewBox="-72 -46 444 392" aria-label="قرص الشمس اليومي"></svg></div>
+  <section class="card arcs">
+    <div class="row"><span class="t">◐ تمدد قوس النهار والليل</span><span class="num" id="arcs"></span></div>
+    <div class="bar"><div class="d" id="bd"></div><div class="n" id="bn"></div></div>
+    <div class="row"><span>نهار <span class="num" id="dl"></span></span><span class="num">360°</span><span>ليل <span class="num" id="nl"></span></span></div>
+  </section>
+  <section>
+    <div class="lbl" style="margin-bottom:8px">زاوية الحُسبان الآن في مدن الدولة</div>
+    <div class="cities" id="cities"></div>
+  </section>
+  <section class="stats">
+    <div class="stat"><span class="lbl">ارتفاع الشمس</span><b class="num" id="alt"></b></div>
+    <div class="stat"><span class="lbl">سَمت الشمس</span><b class="num" id="az"></b></div>
+    <div class="stat"><span class="lbl">طول النهار</span><b class="num" id="dlen"></b></div>
+    <div class="stat"><span class="lbl">إضاءة القمر</span><b class="num" id="moon"></b></div>
+  </section>
+    </div>
+    <div class="page" role="tabpanel" aria-label="الخريطة">
+  <section class="card ext">
+    <div class="hd"><span class="t">🧭 زاوية حُسبان في أطراف الدولة</span><span class="cn" id="extName"></span></div>
+    <svg class="xmap" id="xmap" viewBox="0 0 300 230" role="img" aria-label="خريطة الدولة وأطرافها"></svg>
+    <div class="xg" id="xg"></div>
+    <div class="prNote">الحدود الفعلية من Natural Earth دون الجزر الصغيرة البعيدة، والإحداثيات تقريبية بحدود كيلومتر. كل نقطة تُحسب بتوقيتها الشمسي المحلي.</div>
+  </section>
+    </div>
+    <div class="page" role="tabpanel" aria-label="البوصلة">
+  <section class="card cmpPanel" id="cmpPanel" aria-label="البوصلة">
     <div class="dates cd"><span id="greg"></span><span id="hijri"></span></div>
-    <div class="btns rsb">
+    <div class="btns rsb two">
       <div class="stat rsx"><span class="lbl">☀ الشروق</span><b class="num" id="rise"></b><small class="utc num" id="riseU"></small></div>
-      <button class="cmpIcon" id="cmpOpen" type="button" aria-expanded="false" aria-controls="cmpPanel"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M15.8 8.2l-2.2 5.4-5.4 2.2 2.2-5.4z" fill="rgba(232,190,92,.25)"/><circle cx="12" cy="12" r="1"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2"/></svg><span>البوصلة</span></button>
       <div class="stat rsx"><span class="lbl">☾ الغروب</span><b class="num" id="set"></b><small class="utc num" id="setU"></small></div>
     </div>
-  </section>
-
-  <div class="dial"><svg id="dial" viewBox="-72 -46 444 392" aria-label="قرص الشمس اليومي"></svg></div>
-
-  <section class="card cmpPanel" id="cmpPanel" aria-label="البوصلة" hidden>
     <div class="loc-head"><h2>البوصلة</h2><span class="badge warn" id="cmpState">متوقفة</span></div>
     <div class="cmp-dial"><svg id="cmp" viewBox="-24 -30 348 354" role="img" aria-label="قرص البوصلة"></svg></div>
     <div class="cmp-read"><b class="num" id="cmpDeg">—</b><span id="cmpDir">شغّل البوصلة لقراءة اتجاه الهاتف</span><div id="cmpAim" style="font-size:.85rem;margin-top:4px;color:var(--muted)"></div></div>
@@ -184,28 +330,8 @@ h2{font-family:var(--display);color:var(--gold);font-size:1.15rem;margin:0}
     <button class="btn" id="cmpBtn" type="button">تشغيل البوصلة</button>
     <p class="note" id="cmpNote">البوصلة تعمل دون شبكة ولا إنترنت، من المستشعر المغناطيسي في الهاتف. أمسك الهاتف أفقيًا بعيدًا عن المعادن. إن اضطربت القراءة، حرّك الهاتف في شكل الرقم 8.</p>
   </section>
-
-  <section class="card ext">
-    <div class="hd"><span class="t">🧭 زاوية حُسبان في أطراف الدولة</span><span class="cn" id="extName"></span></div>
-    <svg class="xmap" id="xmap" viewBox="0 0 300 230" role="img" aria-label="خريطة الدولة وأطرافها"></svg>
-    <div class="xg" id="xg"></div>
-    <div class="prNote">الحدود الفعلية من Natural Earth دون الجزر الصغيرة البعيدة، والإحداثيات تقريبية بحدود كيلومتر. كل نقطة تُحسب بتوقيتها الشمسي المحلي.</div>
-  </section>
-
-  <section class="card arcs">
-    <div class="row"><span class="t">◐ تمدد قوس النهار والليل</span><span class="num" id="arcs"></span></div>
-    <div class="bar"><div class="d" id="bd"></div><div class="n" id="bn"></div></div>
-    <div class="row"><span>نهار <span class="num" id="dl"></span></span><span class="num">360°</span><span>ليل <span class="num" id="nl"></span></span></div>
-  </section>
-
-
-
-  <section>
-    <div class="lbl" style="margin-bottom:8px">زاوية الحُسبان الآن في مدن الدولة</div>
-    <div class="cities" id="cities"></div>
-  </section>
-
-
+    </div>
+    <div class="page" role="tabpanel" aria-label="الإحداثيات">
   <section class="card loc" aria-live="polite">
     <div class="loc-head"><h2>موقعي</h2><span class="badge bad" id="state">غير محدد</span></div>
     <div class="kv">
@@ -227,20 +353,201 @@ h2{font-family:var(--display);color:var(--gold);font-size:1.15rem;margin:0}
     </div>
     <div id="locmsg"></div>
   </section>
-
-  <section class="stats">
-    <div class="stat"><span class="lbl">ارتفاع الشمس</span><b class="num" id="alt"></b></div>
-    <div class="stat"><span class="lbl">سَمت الشمس</span><b class="num" id="az"></b></div>
-    <div class="stat"><span class="lbl">طول النهار</span><b class="num" id="dlen"></b></div>
-    <div class="stat"><span class="lbl">إضاءة القمر</span><b class="num" id="moon"></b></div>
-  </section>
-
   <p class="note">زاوية الحُسبان = موضع اللحظة في دورة اليوم الكاملة (360°) محسوبًا من شروق الشمس، حيث كل ساعة تعادل 15°. في القرص: الأعلى بداية النهار، واليمين منتصف قوس النهار، والأسفل الغروب وبداية اليوم، واليسار منتصف قوس الليل.</p>
   <p class="note">يحدد GPS موقعك مرة واحدة عند الفتح ثم يتوقف، ويُحفظ الموقع فيعمل التطبيق دون شبكة ولا إنترنت. الحساب فلكي تقريبي بدقة دقيقة إلى دقيقتين.</p>
   <p class="note" style="text-align:center"><a href="privacy.html" style="color:var(--gold)">سياسة الخصوصية</a> · ساعة حُسبان 1.0</p>
+    </div>
+  </div>
+  <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+
+
+
+
+
+
+
+
+
+
 </div>
 
 <script src="hisban-core.js"></script>
+<script>
+/* HISBAN Clock — interface translations. Key = the Arabic text in the page; value = [en, zh, ru, de, es, fr]. */
+const I18N_UI={
+"ساعة حُسبان 1.0":["HISBAN Clock 1.0","HISBAN 太阳钟 1.0","Часы HISBAN 1.0","HISBAN-Uhr 1.0","Reloj HISBAN 1.0","Horloge HISBAN 1.0"],
+"ساعة الحُسبان":["HISBAN Clock","HISBAN 太阳钟","Часы HISBAN","HISBAN-Uhr","Reloj HISBAN","Horloge HISBAN"],
+"ساعة حُسبان":["HISBAN Clock","HISBAN 太阳钟","Часы HISBAN","HISBAN-Uhr","Reloj HISBAN","Horloge HISBAN"],
+"الحُسبان":["HISBAN","HISBAN","HISBAN","HISBAN","HISBAN","HISBAN"],
+"اللغة":["Language","语言","Язык","Sprache","Idioma","Langue"],
+"الدولة":["Country","国家","Страна","Land","País","Pays"],
+"المدينة":["City","城市","Город","Stadt","Ciudad","Ville"],
+"صفحات التطبيق":["App pages","应用页面","Страницы","Seiten","Páginas","Pages"],
+"الساعة":["Clock","时钟","Часы","Uhr","Reloj","Horloge"],
+"الخريطة":["Map","地图","Карта","Karte","Mapa","Carte"],
+"البوصلة":["Compass","指南针","Компас","Kompass","Brújula","Boussole"],
+"الإحداثيات":["Coordinates","坐标","Координаты","Koordinaten","Coordenadas","Coordonnées"],
+"قرص الشمس اليومي":["Daily sun dial","每日太阳盘","Дневной солнечный диск","Tägliche Sonnenscheibe","Disco solar diario","Cadran solaire du jour"],
+"تمدد قوس النهار والليل":["Day and night arcs","昼夜弧长","Дуги дня и ночи","Tag- und Nachtbogen","Arcos del día y la noche","Arcs du jour et de la nuit"],
+"نهار":["Day","昼","День","Tag","Día","Jour"],
+"ليل":["Night","夜","Ночь","Nacht","Noche","Nuit"],
+"زاوية الحُسبان الآن في مدن الدولة":["Hisban angle now in the country's cities","该国各城市当前的 HISBAN 角","Угол HISBAN сейчас в городах страны","HISBAN-Winkel jetzt in den Städten des Landes","Ángulo HISBAN ahora en las ciudades del país","Angle HISBAN maintenant dans les villes du pays"],
+"ارتفاع الشمس":["Sun altitude","太阳高度","Высота Солнца","Sonnenhöhe","Altura del sol","Hauteur du soleil"],
+"سَمت الشمس":["Sun azimuth","太阳方位角","Азимут Солнца","Sonnenazimut","Azimut del sol","Azimut du soleil"],
+"طول النهار":["Day length","昼长","Долгота дня","Tageslänge","Duración del día","Durée du jour"],
+"إضاءة القمر":["Moon illumination","月相照明","Освещённость Луны","Mondbeleuchtung","Iluminación lunar","Illumination lunaire"],
+"زاوية حُسبان في أطراف الدولة":["Hisban angle at the country's extremes","该国边界端点的 HISBAN 角","Угол HISBAN на крайних точках страны","HISBAN-Winkel an den Extrempunkten des Landes","Ángulo HISBAN en los extremos del país","Angle HISBAN aux extrémités du pays"],
+"خريطة الدولة وأطرافها":["Country map and extremes","国家地图及端点","Карта страны и крайние точки","Landeskarte und Extrempunkte","Mapa del país y sus extremos","Carte du pays et ses extrémités"],
+"الحدود الفعلية من Natural Earth دون الجزر الصغيرة البعيدة، والإحداثيات تقريبية بحدود كيلومتر. كل نقطة تُحسب بتوقيتها الشمسي المحلي.":["De facto borders from Natural Earth, without small distant islands; coordinates are approximate to about 1 km. Each point uses its own local solar time.","边界来自 Natural Earth（实际控制线），不含遥远小岛；坐标精度约 1 公里。每个点按其当地太阳时计算。","Фактические границы по Natural Earth без мелких удалённых островов; координаты приблизительны (около 1 км). Каждая точка считается по своему местному солнечному времени.","Faktische Grenzen nach Natural Earth ohne kleine entlegene Inseln; Koordinaten auf etwa 1 km genau. Jeder Punkt nach seiner lokalen Sonnenzeit.","Fronteras de facto de Natural Earth, sin islas pequeñas lejanas; coordenadas aproximadas a 1 km. Cada punto usa su hora solar local.","Frontières de facto d'après Natural Earth, sans petites îles éloignées ; coordonnées à environ 1 km près. Chaque point selon son heure solaire locale."],
+"الشروق":["Sunrise","日出","Восход","Sonnenaufgang","Amanecer","Lever"],
+"الغروب":["Sunset","日落","Закат","Sonnenuntergang","Atardecer","Coucher"],
+"متوقفة":["Stopped","已停止","Выключен","Gestoppt","Detenida","Arrêtée"],
+"قرص البوصلة":["Compass dial","罗盘盘面","Шкала компаса","Kompassrose","Esfera de la brújula","Cadran de la boussole"],
+"شغّل البوصلة لقراءة اتجاه الهاتف":["Start the compass to read the phone's heading","启动指南针以读取手机朝向","Включите компас, чтобы узнать направление телефона","Kompass starten, um die Ausrichtung zu lesen","Activa la brújula para leer la orientación","Activez la boussole pour lire l'orientation"],
+"الشمس تحت الأفق":["Sun below horizon","太阳在地平线下","Солнце под горизонтом","Sonne unter dem Horizont","Sol bajo el horizonte","Soleil sous l'horizon"],
+"الشمس الآن":["Sun now","当前太阳","Солнце сейчас","Sonne jetzt","Sol ahora","Soleil maintenant"],
+"شروق اليوم":["Today's sunrise","今日日出","Восход сегодня","Heutiger Aufgang","Amanecer de hoy","Lever du jour"],
+"غروب اليوم":["Today's sunset","今日日落","Закат сегодня","Heutiger Untergang","Atardecer de hoy","Coucher du jour"],
+"القبلة":["Qibla","朝向（麦加）","Кибла","Qibla","Qibla","Qibla"],
+"تشغيل البوصلة":["Start compass","启动指南针","Включить компас","Kompass starten","Activar brújula","Activer la boussole"],
+"إيقاف البوصلة":["Stop compass","停止指南针","Выключить компас","Kompass stoppen","Detener brújula","Arrêter la boussole"],
+"البوصلة تعمل دون شبكة ولا إنترنت، من المستشعر المغناطيسي في الهاتف. أمسك الهاتف أفقيًا بعيدًا عن المعادن. إن اضطربت القراءة، حرّك الهاتف في شكل الرقم 8.":["The compass works without network or internet, from the phone's magnetic sensor. Hold the phone flat, away from metal. If the reading is unstable, move the phone in a figure 8.","指南针无需网络，使用手机磁力传感器。请水平持握手机并远离金属。读数不稳时，以“8”字形移动手机。","Компас работает без сети и интернета, по магнитному датчику телефона. Держите телефон горизонтально, вдали от металла. Если показания скачут, проведите телефоном восьмёркой.","Der Kompass arbeitet ohne Netz und Internet über den Magnetsensor. Telefon flach und fern von Metall halten. Bei unruhiger Anzeige das Telefon in einer Acht bewegen.","La brújula funciona sin red ni internet, con el sensor magnético del teléfono. Sostén el teléfono horizontal y lejos de metales. Si la lectura es inestable, mueve el teléfono en forma de 8.","La boussole fonctionne sans réseau ni internet, grâce au capteur magnétique. Tenez le téléphone à plat, loin des métaux. Si la lecture est instable, décrivez un 8 avec le téléphone."],
+"موقعي الحالي":["My location","我的位置","Моё место","Mein Standort","Mi ubicación","Ma position"],
+"موقعي":["My location","我的位置","Моё место","Mein Standort","Mi ubicación","Ma position"],
+"غير محدد":["Not set","未设置","Не задано","Nicht gesetzt","Sin definir","Non défini"],
+"المصدر":["Source","来源","Источник","Quelle","Fuente","Source"],
+"آخر تحديد":["Last fix","最近定位","Последнее определение","Letzte Ortung","Última ubicación","Dernière position"],
+"حدّد موقعي بـ GPS":["Locate me by GPS","用 GPS 定位","Определить по GPS","Per GPS orten","Ubicarme por GPS","Me localiser par GPS"],
+"إدخال يدوي":["Manual entry","手动输入","Ввести вручную","Manuelle Eingabe","Entrada manual","Saisie manuelle"],
+"خط العرض":["Latitude","纬度","Широта","Breitengrad","Latitud","Latitude"],
+"خط الطول":["Longitude","经度","Долгота","Längengrad","Longitud","Longitude"],
+"لصق إحداثيات أو رابط خرائط":["Paste coordinates or a maps link","粘贴坐标或地图链接","Вставьте координаты или ссылку на карту","Koordinaten oder Kartenlink einfügen","Pega coordenadas o un enlace de mapas","Collez des coordonnées ou un lien de carte"],
+"أو الصق رابط خرائط Google أو الإحداثيات: 36.75, 3.05":["Or paste a Google Maps link or coordinates: 36.75, 3.05","或粘贴 Google 地图链接或坐标：36.75, 3.05","Или вставьте ссылку Google Maps или координаты: 36.75, 3.05","Oder Google-Maps-Link bzw. Koordinaten einfügen: 36.75, 3.05","O pega un enlace de Google Maps o coordenadas: 36.75, 3.05","Ou collez un lien Google Maps ou des coordonnées : 36.75, 3.05"],
+"اعتمد هذا الموقع":["Use this location","使用此位置","Использовать это место","Diesen Ort verwenden","Usar esta ubicación","Utiliser cette position"],
+"زاوية الحُسبان":["Hisban angle","HISBAN 角","Угол HISBAN","HISBAN-Winkel","Ángulo HISBAN","Angle HISBAN"],
+"زاوية حُسبان":["Hisban angle","HISBAN 角","Угол HISBAN","HISBAN-Winkel","Ángulo HISBAN","Angle HISBAN"],
+"موضع اللحظة في دورة اليوم الكاملة (360°) محسوبًا من شروق الشمس، حيث كل ساعة تعادل 15°. في القرص: الأعلى بداية النهار، واليمين منتصف قوس النهار، والأسفل الغروب وبداية اليوم، واليسار منتصف قوس الليل.":["the position of this moment in the full day cycle (360°), counted from sunrise, 15° per hour. On the dial: top = start of day, right = middle of the day arc, bottom = sunset and start of the day, left = middle of the night arc.","当前时刻在完整一天周期（360°）中的位置，从日出起算，每小时 15°。表盘上：上方为白昼开始，右侧为昼弧中点，下方为日落，左侧为夜弧中点。","положение момента в полном суточном цикле (360°), считая от восхода, по 15° в час. На диске: вверху — начало дня, справа — середина дневной дуги, внизу — закат, слева — середина ночной дуги.","die Lage des Augenblicks im ganzen Tageszyklus (360°), ab Sonnenaufgang gezählt, 15° pro Stunde. Auf der Scheibe: oben Tagesbeginn, rechts Mitte des Tagbogens, unten Sonnenuntergang, links Mitte des Nachtbogens.","la posición del momento en el ciclo diario completo (360°), contada desde el amanecer, 15° por hora. En el disco: arriba el inicio del día, a la derecha el centro del arco diurno, abajo el atardecer, a la izquierda el centro del arco nocturno.","la position de l'instant dans le cycle complet du jour (360°), comptée depuis le lever, 15° par heure. Sur le cadran : en haut le début du jour, à droite le milieu de l'arc diurne, en bas le coucher, à gauche le milieu de l'arc nocturne."],
+"يحدد GPS موقعك مرة واحدة عند الفتح ثم يتوقف، ويُحفظ الموقع فيعمل التطبيق دون شبكة ولا إنترنت. الحساب فلكي تقريبي بدقة دقيقة إلى دقيقتين.":["GPS locates you once at start, then stops; the location is saved so the app works without network or internet. Astronomical calculation accurate to about 1–2 minutes.","GPS 在启动时定位一次后关闭；位置会被保存，应用可离线使用。天文计算精度约 1–2 分钟。","GPS определяет место один раз при запуске и выключается; место сохраняется, и приложение работает без сети. Астрономический расчёт с точностью 1–2 минуты.","GPS ortet einmal beim Start und schaltet ab; der Ort wird gespeichert, die App funktioniert offline. Astronomische Rechnung auf etwa 1–2 Minuten genau.","El GPS te ubica una vez al abrir y se apaga; la ubicación se guarda y la app funciona sin red. Cálculo astronómico con precisión de 1–2 minutos.","Le GPS vous localise une fois à l'ouverture puis s'arrête ; la position est enregistrée et l'appli fonctionne hors ligne. Calcul astronomique précis à 1–2 minutes."],
+"سياسة الخصوصية":["Privacy policy","隐私政策","Политика конфиденциальности","Datenschutz","Política de privacidad","Politique de confidentialité"],
+"الدول العربية":["Arab countries","阿拉伯国家","Арабские страны","Arabische Länder","Países árabes","Pays arabes"],
+"دول ذات امتداد جغرافي كبير":["Countries with large extent","幅员辽阔的国家","Страны с большой протяжённостью","Länder mit großer Ausdehnung","Países de gran extensión","Pays très étendus"],
+"تحديد الموقع يحتاج أن تُفتح الصفحة عبر https. أدخل الإحداثيات يدويًا.":["Location needs the page opened over https. Enter coordinates manually.","定位需要通过 https 打开页面。请手动输入坐标。","Для определения места страница должна быть открыта по https. Введите координаты вручную.","Ortung erfordert https. Koordinaten manuell eingeben.","La ubicación requiere https. Introduce las coordenadas manualmente.","La localisation nécessite https. Saisissez les coordonnées manuellement."],
+"هذا المتصفح لا يدعم تحديد الموقع. أدخل الإحداثيات يدويًا.":["This browser does not support location. Enter coordinates manually.","此浏览器不支持定位。请手动输入坐标。","Браузер не поддерживает определение места. Введите координаты вручную.","Dieser Browser unterstützt keine Ortung. Koordinaten manuell eingeben.","Este navegador no admite ubicación. Introduce las coordenadas manualmente.","Ce navigateur ne gère pas la localisation. Saisissez les coordonnées manuellement."],
+"تحديد الموقع بـ GPS":["Locating by GPS","GPS 定位中","Определение по GPS","Ortung per GPS","Ubicando por GPS","Localisation par GPS"],
+"جارٍ تحديد الموقع":["Locating","正在定位","Определение места","Ortung läuft","Ubicando","Localisation en cours"],
+"تم التحديد بدقة":["Located with accuracy","定位精度","Определено с точностью","Geortet mit Genauigkeit","Ubicado con precisión","Localisé avec une précision de"],
+"م، وأُطفئ GPS.":["m; GPS turned off.","米，GPS 已关闭。","м; GPS выключен.","m; GPS ausgeschaltet.","m; GPS apagado.","m ; GPS éteint."],
+"رُفض إذن الموقع.":["Location permission denied.","位置权限被拒绝。","Доступ к местоположению запрещён.","Standortberechtigung verweigert.","Permiso de ubicación denegado.","Autorisation de localisation refusée."],
+"تعذّر الوصول إلى الأقمار.":["Could not reach the satellites.","无法连接卫星。","Не удалось получить сигнал спутников.","Satelliten nicht erreichbar.","No se pudo acceder a los satélites.","Impossible d'atteindre les satellites."],
+"يعمل التطبيق من آخر موقع محفوظ.":["The app uses the last saved location.","应用将使用上次保存的位置。","Используется последнее сохранённое место.","Die App nutzt den zuletzt gespeicherten Ort.","La app usa la última ubicación guardada.","L'appli utilise la dernière position enregistrée."],
+"اختر مدينة أو أدخل الإحداثيات يدويًا.":["Choose a city or enter coordinates manually.","请选择城市或手动输入坐标。","Выберите город или введите координаты вручную.","Stadt wählen oder Koordinaten manuell eingeben.","Elige una ciudad o introduce las coordenadas.","Choisissez une ville ou saisissez les coordonnées."],
+"الإحداثيات غير صالحة. خط العرض بين −90 و90، وخط الطول بين −180 و180.":["Invalid coordinates. Latitude between −90 and 90, longitude between −180 and 180.","坐标无效。纬度应在 −90 至 90 之间，经度在 −180 至 180 之间。","Неверные координаты. Широта от −90 до 90, долгота от −180 до 180.","Ungültige Koordinaten. Breite zwischen −90 und 90, Länge zwischen −180 und 180.","Coordenadas no válidas. Latitud entre −90 y 90, longitud entre −180 y 180.","Coordonnées invalides. Latitude entre −90 et 90, longitude entre −180 et 180."],
+"تم اعتماد الموقع اليدوي.":["Manual location applied.","已使用手动位置。","Ручное место применено.","Manueller Ort übernommen.","Ubicación manual aplicada.","Position manuelle appliquée."],
+"قديم: حدّثه":["Old: update it","已过时：请更新","Устарело: обновите","Veraltet: aktualisieren","Antigua: actualízala","Ancienne : à mettre à jour"],
+"يدوي":["Manual","手动","Вручную","Manuell","Manual","Manuel"],
+"شمال شرق":["NE","东北","СВ","NO","NE","NE"],"شمال غرب":["NW","西北","СЗ","NW","NO","NO"],
+"جنوب شرق":["SE","东南","ЮВ","SO","SE","SE"],"جنوب غرب":["SW","西南","ЮЗ","SW","SO","SO"],
+"شمال":["North","北","Север","Nord","Norte","Nord"],"شرق":["East","东","Восток","Ost","Este","Est"],
+"جنوب":["South","南","Юг","Süd","Sur","Sud"],"غرب":["West","西","Запад","West","Oeste","Ouest"],
+"اتجاه الشروق":["Sunrise direction","日出方向","Направление восхода","Aufgangsrichtung","Dirección del amanecer","Direction du lever"],
+"شمال حقيقي (مُعايَر بالشمس)":["true north (sun-calibrated)","真北（已用太阳校准）","истинный север (по Солнцу)","geografisch Nord (sonnenkalibriert)","norte verdadero (calibrado con el sol)","nord vrai (calibré au soleil)"],
+"شمال مغناطيسي":["magnetic north","磁北","магнитный север","magnetisch Nord","norte magnético","nord magnétique"],
+"اتجاه نسبي: عايِر بالشمس":["relative heading: calibrate with the sun","相对方向：请用太阳校准","относительное направление: откалибруйте по Солнцу","relative Richtung: mit der Sonne kalibrieren","dirección relativa: calibra con el sol","direction relative : calibrez au soleil"],
+"الهاتف موجّه نحو الشروق":["Phone points to sunrise","手机已对准日出","Телефон направлен на восход","Telefon zeigt zum Sonnenaufgang","El teléfono apunta al amanecer","Le téléphone pointe vers le lever"],
+"للتوجيه نحو الشروق: أدِر الهاتف":["To face sunrise, turn the phone","要对准日出，请转动手机","Чтобы смотреть на восход, поверните телефон","Zum Sonnenaufgang das Telefon drehen:","Para apuntar al amanecer, gira el teléfono","Pour viser le lever, tournez le téléphone"],
+"يمينًا":["right","向右","вправо","nach rechts","a la derecha","à droite"],
+"يسارًا":["left","向左","влево","nach links","a la izquierda","à gauche"],
+"تعمل":["On","运行中","Работает","Aktiv","Activa","Active"],
+"تحتاج معايرة":["Needs calibration","需要校准","Нужна калибровка","Kalibrierung nötig","Necesita calibrar","À calibrer"],
+"البوصلة متوقفة":["Compass stopped","指南针已停止","Компас выключен","Kompass gestoppt","Brújula detenida","Boussole arrêtée"],
+"البوصلة تحتاج أن تُفتح الصفحة عبر https.":["The compass needs the page opened over https.","指南针需要通过 https 打开页面。","Компасу нужна страница по https.","Der Kompass erfordert https.","La brújula requiere https.","La boussole nécessite https."],
+"هذا الجهاز لا يوفّر بوصلة للمتصفح.":["This device provides no compass to the browser.","此设备未向浏览器提供指南针。","Устройство не даёт браузеру компас.","Dieses Gerät stellt keinen Kompass bereit.","Este dispositivo no ofrece brújula al navegador.","Cet appareil ne fournit pas de boussole au navigateur."],
+"انتظر قراءة المستشعر… حرّك الهاتف قليلًا.":["Waiting for the sensor… move the phone a little.","等待传感器读数……请稍微移动手机。","Ожидание датчика… слегка пошевелите телефон.","Warte auf den Sensor … Telefon leicht bewegen.","Esperando el sensor… mueve un poco el teléfono.","En attente du capteur… bougez un peu le téléphone."],
+"لم تصل قراءة. قد لا يحتوي الهاتف على مستشعر مغناطيسي، أو أن المتصفح يمنعه.":["No reading. The phone may lack a magnetic sensor, or the browser blocks it.","没有读数。手机可能没有磁力传感器，或浏览器阻止了它。","Нет данных. Возможно, нет магнитного датчика или браузер его блокирует.","Keine Messung. Kein Magnetsensor oder der Browser blockiert ihn.","Sin lectura. Puede que no haya sensor magnético o que el navegador lo bloquee.","Aucune mesure. Pas de capteur magnétique, ou le navigateur le bloque."],
+"لم يُسمح بالوصول إلى البوصلة. اسمح بمستشعرات الحركة في إعدادات المتصفح ثم أعد المحاولة.":["Compass access was not allowed. Allow motion sensors in browser settings and try again.","未允许访问指南针。请在浏览器设置中允许运动传感器后重试。","Доступ к компасу не разрешён. Разрешите датчики движения в настройках браузера.","Kompasszugriff nicht erlaubt. Bewegungssensoren in den Browsereinstellungen erlauben.","No se permitió la brújula. Permite los sensores de movimiento en el navegador.","Accès à la boussole refusé. Autorisez les capteurs de mouvement dans le navigateur."],
+"أقصى الشمال":["Northernmost","最北端","Крайний север","Nördlichster Punkt","Extremo norte","Point le plus au nord"],
+"أقصى الجنوب":["Southernmost","最南端","Крайний юг","Südlichster Punkt","Extremo sur","Point le plus au sud"],
+"أقصى الشرق":["Easternmost","最东端","Крайний восток","Östlichster Punkt","Extremo este","Point le plus à l'est"],
+"أقصى الغرب":["Westernmost","最西端","Крайний запад","Westlichster Punkt","Extremo oeste","Point le plus à l'ouest"],
+"الوسط":["Centre","中心","Центр","Mitte","Centro","Centre"],
+"وسط":["Centre","中心","Центр","Mitte","Centro","Centre"],
+"ليل قطبي":["Polar night","极夜","Полярная ночь","Polarnacht","Noche polar","Nuit polaire"],
+"نهار قطبي":["Polar day","极昼","Полярный день","Polartag","Día polar","Jour polaire"],
+"مؤشر نهارك":["Your day","白昼进度","Ваш день","Dein Tag","Tu día","Votre jour"],
+"مؤشر ليلك":["Your night","夜晚进度","Ваша ночь","Deine Nacht","Tu noche","Votre nuit"],
+"من نهارك قد مضى":["of your day has passed","白昼已过","дня прошло","des Tages vergangen","del día ha pasado","du jour écoulé"],
+"من ليلك قد مضى":["of your night has passed","夜晚已过","ночи прошло","der Nacht vergangen","de la noche ha pasado","de la nuit écoulé"],
+"بداية النهار":["Day begins","白昼开始","Начало дня","Tagesbeginn","Amanecer","Lever"],
+"منتصف النهار":["Midday","正午","Полдень","Mittag","Mediodía","Midi"],
+"بداية اليوم":["Sunset","日落","Закат","Untergang","Ocaso","Coucher"],
+"منتصف الليل":["Midnight","午夜","Полночь","Mitternacht","Medianoche","Minuit"],
+"الآن":["now","刚刚","сейчас","jetzt","ahora","maintenant"],
+"يوم":["d","天","дн","T","d","j"],
+"كم":["km","公里","км","km","km","km"],
+"س":["h","小时","ч","h","h","h"],
+"د":["min","分","мин","min","min","min"],
+"م":["m","米","м","m","m","m"]
+};
+const I18N_COUNTRY={"الجزائر":["Algeria","阿尔及利亚","Алжир","Algerien","Argelia","Algérie"],"المغرب":["Morocco","摩洛哥","Марокко","Marokko","Marruecos","Maroc"],"تونس":["Tunisia","突尼斯","Тунис","Tunesien","Túnez","Tunisie"],"ليبيا":["Libya","利比亚","Ливия","Libyen","Libia","Libye"],"مصر":["Egypt","埃及","Египет","Ägypten","Egipto","Égypte"],"السودان":["Sudan","苏丹","Судан","Sudan","Sudán","Soudan"],"موريتانيا":["Mauritania","毛里塔尼亚","Мавритания","Mauretanien","Mauritania","Mauritanie"],"السعودية":["Saudi Arabia","沙特阿拉伯","Саудовская Аравия","Saudi-Arabien","Arabia Saudí","Arabie saoudite"],"اليمن":["Yemen","也门","Йемен","Jemen","Yemen","Yémen"],"عُمان":["Oman","阿曼","Оман","Oman","Omán","Oman"],"الإمارات":["UAE","阿联酋","ОАЭ","VAE","EAU","Émirats arabes unis"],"قطر":["Qatar","卡塔尔","Катар","Katar","Catar","Qatar"],"الكويت":["Kuwait","科威特","Кувейт","Kuwait","Kuwait","Koweït"],"العراق":["Iraq","伊拉克","Ирак","Irak","Irak","Irak"],"سوريا":["Syria","叙利亚","Сирия","Syrien","Siria","Syrie"],"الأردن":["Jordan","约旦","Иордания","Jordanien","Jordania","Jordanie"],"فلسطين":["Palestine","巴勒斯坦","Палестина","Palästina","Palestina","Palestine"],"لبنان":["Lebanon","黎巴嫩","Ливан","Libanon","Líbano","Liban"],"روسيا":["Russia","俄罗斯","Россия","Russland","Rusia","Russie"],"كندا":["Canada","加拿大","Канада","Kanada","Canadá","Canada"],"الصين":["China","中国","Китай","China","China","Chine"],"الولايات المتحدة":["United States","美国","США","USA","Estados Unidos","États-Unis"],"البرازيل":["Brazil","巴西","Бразилия","Brasilien","Brasil","Brésil"],"أستراليا":["Australia","澳大利亚","Австралия","Australien","Australia","Australie"],"الهند":["India","印度","Индия","Indien","India","Inde"],"الأرجنتين":["Argentina","阿根廷","Аргентина","Argentinien","Argentina","Argentine"],"كازاخستان":["Kazakhstan","哈萨克斯坦","Казахстан","Kasachstan","Kazajistán","Kazakhstan"],"إندونيسيا":["Indonesia","印度尼西亚","Индонезия","Indonesien","Indonesia","Indonésie"],"تشيلي":["Chile","智利","Чили","Chile","Chile","Chili"],"المكسيك":["Mexico","墨西哥","Мексика","Mexiko","México","Mexique"]};
+/* cities, same order as CITY_DB: "English|中文|Русский" ; German/Spanish/French use the English (Latin) name except the exonyms in I18N_CITY_X */
+const I18N_CITY=[
+["Algiers|阿尔及尔|Алжир","Oran|奥兰|Оран","Constantine|君士坦丁|Константина","Annaba|安纳巴|Аннаба","Sétif|塞提夫|Сетиф","Tébessa|特贝萨|Тебесса","Biskra|比斯克拉|Бискра","Ghardaïa|盖尔达耶|Гардая","Ouargla|瓦尔格拉|Уаргла","Béchar|贝沙尔|Бешар","Adrar|阿德拉尔|Адрар","Tindouf|廷杜夫|Тиндуф","Illizi|伊利济|Иллизи","Tamanrasset|塔曼拉塞特|Таманрассет"],
+["Rabat|拉巴特|Рабат","Casablanca|卡萨布兰卡|Касабланка","Fez|非斯|Фес","Marrakesh|马拉喀什|Марракеш","Tangier|丹吉尔|Танжер","Agadir|阿加迪尔|Агадир","Oujda|乌季达|Уджда","Errachidia|拉希迪耶|Эр-Рашидия"],
+["Tunis|突尼斯|Тунис","Sfax|斯法克斯|Сфакс","Sousse|苏塞|Сус","Kairouan|凯鲁万|Кайруан","Bizerte|比塞大|Бизерта","Gabès|加贝斯|Габес","Tozeur|托泽尔|Тозёр"],
+["Tripoli|的黎波里|Триполи","Benghazi|班加西|Бенгази","Misrata|米苏拉塔|Мисурата","Sabha|塞卜哈|Себха","Tobruk|图卜鲁格|Тобрук","Kufra|库夫拉|Куфра"],
+["Cairo|开罗|Каир","Alexandria|亚历山大|Александрия","Port Said|塞得港|Порт-Саид","Marsa Matruh|马特鲁港|Мерса-Матрух","Hurghada|赫尔格达|Хургада","Luxor|卢克索|Луксор","Aswan|阿斯旺|Асуан"],
+["Khartoum|喀土穆|Хартум","Omdurman|恩图曼|Омдурман","Port Sudan|苏丹港|Порт-Судан","Kassala|卡萨拉|Кассала","Dongola|栋古拉|Донгола","El Obeid|欧拜伊德|Эль-Обейд","Nyala|尼亚拉|Ньяла"],
+["Nouakchott|努瓦克肖特|Нуакшот","Nouadhibou|努瓦迪布|Нуадибу","Atar|阿塔尔|Атар","Zouérat|祖埃拉特|Зуэрат","Kiffa|基法|Киффа","Néma|内马|Нема"],
+["Riyadh|利雅得|Эр-Рияд","Mecca|麦加|Мекка","Medina|麦地那|Медина","Jeddah|吉达|Джидда","Dammam|达曼|Даммам","Tabuk|塔布克|Табук","Hail|哈伊勒|Хаиль","Abha|艾卜哈|Абха"],
+["Sanaa|萨那|Сана","Aden|亚丁|Аден","Taiz|塔伊兹|Таиз","Hodeidah|荷台达|Ходейда","Mukalla|穆卡拉|Мукалла","Seiyun|赛云|Сейюн"],
+["Muscat|马斯喀特|Маскат","Salalah|塞拉莱|Салала","Sohar|苏哈尔|Сохар","Nizwa|尼兹瓦|Низва","Sur|苏尔|Сур","Khasab|海塞卜|Хасаб"],
+["Abu Dhabi|阿布扎比|Абу-Даби","Dubai|迪拜|Дубай","Sharjah|沙迦|Шарджа","Al Ain|艾因|Эль-Айн","Ras Al Khaimah|哈伊马角|Рас-эль-Хайма","Fujairah|富查伊拉|Фуджейра"],
+["Doha|多哈|Доха","Al Wakrah|沃克拉|Эль-Вакра","Al Khor|豪尔|Эль-Хаур","Dukhan|杜汉|Духан","Mesaieed|梅赛义德|Месаид"],
+["Kuwait City|科威特城|Эль-Кувейт","Jahra|杰赫拉|Джахра","Farwaniya|费尔瓦尼耶|Фарвания","Ahmadi|艾哈迈迪|Эль-Ахмади"],
+["Baghdad|巴格达|Багдад","Basra|巴士拉|Басра","Mosul|摩苏尔|Мосул","Erbil|埃尔比勒|Эрбиль","Kirkuk|基尔库克|Киркук","Najaf|纳杰夫|Наджаф","Karbala|卡尔巴拉|Кербела"],
+["Damascus|大马士革|Дамаск","Aleppo|阿勒颇|Алеппо","Homs|霍姆斯|Хомс","Latakia|拉塔基亚|Латакия","Deir ez-Zor|代尔祖尔|Дейр-эз-Зор","Qamishli|卡米什利|Эль-Камышлы"],
+["Amman|安曼|Амман","Irbid|伊尔比德|Ирбид","Zarqa|扎尔卡|Эз-Зарка","Karak|卡拉克|Эль-Карак","Ma'an|马安|Маан","Aqaba|亚喀巴|Акаба"],
+["Jerusalem|耶路撒冷|Иерусалим","Ramallah|拉马拉|Рамалла","Nablus|纳布卢斯|Наблус","Jenin|杰宁|Дженин","Hebron|希伯伦|Хеврон","Gaza|加沙|Газа","Rafah|拉法|Рафах"],
+["Beirut|贝鲁特|Бейрут","Tripoli|的黎波里|Триполи","Sidon|赛达|Сайда","Tyre|提尔|Тир","Zahle|扎赫勒|Захле","Baalbek|巴勒贝克|Баальбек"],
+["Moscow|莫斯科|Москва","Saint Petersburg|圣彼得堡|Санкт-Петербург","Kaliningrad|加里宁格勒|Калининград","Murmansk|摩尔曼斯克|Мурманск","Kazan|喀山|Казань","Grozny|格罗兹尼|Грозный","Yekaterinburg|叶卡捷琳堡|Екатеринбург","Novosibirsk|新西伯利亚|Новосибирск","Irkutsk|伊尔库茨克|Иркутск","Yakutsk|雅库茨克|Якутск","Vladivostok|符拉迪沃斯托克|Владивосток","Petropavlovsk-Kamchatsky|堪察加彼得罗巴甫洛夫斯克|Петропавловск-Камчатский"],
+["Ottawa|渥太华|Оттава","Toronto|多伦多|Торонто","Montreal|蒙特利尔|Монреаль","Halifax|哈利法克斯|Галифакс","St. John's|圣约翰斯|Сент-Джонс","Winnipeg|温尼伯|Виннипег","Calgary|卡尔加里|Калгари","Vancouver|温哥华|Ванкувер","Whitehorse|怀特霍斯|Уайтхорс","Iqaluit|伊卡卢伊特|Икалуит"],
+["Beijing|北京|Пекин","Shanghai|上海|Шанхай","Guangzhou|广州|Гуанчжоу","Haikou|海口|Хайкоу","Chengdu|成都|Чэнду","Xi'an|西安|Сиань","Harbin|哈尔滨|Харбин","Lhasa|拉萨|Лхаса","Ürümqi|乌鲁木齐|Урумчи","Kashgar|喀什|Кашгар"],
+["Washington|华盛顿|Вашингтон","New York|纽约|Нью-Йорк","Miami|迈阿密|Майами","Detroit|底特律|Детройт","Chicago|芝加哥|Чикаго","Houston|休斯敦|Хьюстон","Denver|丹佛|Денвер","Los Angeles|洛杉矶|Лос-Анджелес","Seattle|西雅图|Сиэтл","Anchorage|安克雷奇|Анкоридж","Honolulu|檀香山|Гонолулу"],
+["Brasília|巴西利亚|Бразилиа","São Paulo|圣保罗|Сан-Паулу","Rio de Janeiro|里约热内卢|Рио-де-Жанейро","Porto Alegre|阿雷格里港|Порту-Алегри","Salvador|萨尔瓦多|Салвадор","Recife|累西腓|Ресифи","Belém|贝伦|Белен","Manaus|马瑙斯|Манаус","Rio Branco|里约布朗库|Риу-Бранку"],
+["Canberra|堪培拉|Канберра","Sydney|悉尼|Сидней","Melbourne|墨尔本|Мельбурн","Brisbane|布里斯班|Брисбен","Hobart|霍巴特|Хобарт","Adelaide|阿德莱德|Аделаида","Darwin|达尔文|Дарвин","Alice Springs|艾丽斯斯普林斯|Алис-Спрингс","Perth|珀斯|Перт"],
+["New Delhi|新德里|Нью-Дели","Mumbai|孟买|Мумбаи","Kolkata|加尔各答|Калькутта","Chennai|金奈|Ченнаи","Bengaluru|班加罗尔|Бангалор","Hyderabad|海得拉巴|Хайдарабад","Ahmedabad|艾哈迈达巴德|Ахмадабад","Lucknow|勒克瑙|Лакхнау","Guwahati|古瓦哈提|Гувахати","Srinagar|斯利那加|Сринагар"],
+["Buenos Aires|布宜诺斯艾利斯|Буэнос-Айрес","Córdoba|科尔多瓦|Кордова","Rosario|罗萨里奥|Росарио","Mendoza|门多萨|Мендоса","Salta|萨尔塔|Сальта","Bariloche|巴里洛切|Барилоче","Ushuaia|乌斯怀亚|Ушуая"],
+["Astana|阿斯塔纳|Астана","Almaty|阿拉木图|Алматы","Shymkent|奇姆肯特|Шымкент","Karaganda|卡拉干达|Караганда","Oskemen|厄斯克门|Усть-Каменогорск","Atyrau|阿特劳|Атырау","Aktau|阿克套|Актау"],
+["Jakarta|雅加达|Джакарта","Bandung|万隆|Бандунг","Surabaya|泗水|Сурабая","Medan|棉兰|Медан","Banda Aceh|班达亚齐|Банда-Ачех","Denpasar (Bali)|登巴萨（巴厘岛）|Денпасар (Бали)","Makassar|望加锡|Макасар","Balikpapan|巴厘巴板|Баликпапан","Ambon|安汶|Амбон","Jayapura|查亚普拉|Джаяпура"],
+["Santiago|圣地亚哥|Сантьяго","Valparaíso|瓦尔帕莱索|Вальпараисо","Arica|阿里卡|Арика","Antofagasta|安托法加斯塔|Антофагаста","Concepción|康塞普西翁|Консепсьон","Puerto Montt|蒙特港|Пуэрто-Монт","Punta Arenas|蓬塔阿雷纳斯|Пунта-Аренас"],
+["Mexico City|墨西哥城|Мехико","Guadalajara|瓜达拉哈拉|Гвадалахара","Monterrey|蒙特雷|Монтеррей","Oaxaca|瓦哈卡|Оахака","Mérida|梅里达|Мерида","Cancún|坎昆|Канкун","Hermosillo|埃莫西约|Эрмосильо","La Paz|拉巴斯|Ла-Пас","Tijuana|蒂华纳|Тихуана"]];
+/* exonyms that differ from English in German / Spanish / French */
+const I18N_CITY_X={"Algiers":["Algier","Argel","Alger"],"Fez":["Fès","Fez","Fès"],"Marrakesh":["Marrakesch","Marrakech","Marrakech"],"Tangier":["Tanger","Tánger","Tanger"],"Tripoli":["Tripolis","Trípoli","Tripoli"],"Cairo":["Kairo","El Cairo","Le Caire"],"Alexandria":["Alexandria","Alejandría","Alexandrie"],"Mecca":["Mekka","La Meca","La Mecque"],"Medina":["Medina","Medina","Médine"],"Jeddah":["Dschidda","Yeda","Djeddah"],"Sanaa":["Sanaa","Saná","Sanaa"],"Damascus":["Damaskus","Damasco","Damas"],"Aleppo":["Aleppo","Alepo","Alep"],"Jerusalem":["Jerusalem","Jerusalén","Jérusalem"],"Hebron":["Hebron","Hebrón","Hébron"],"Beirut":["Beirut","Beirut","Beyrouth"],"Sidon":["Sidon","Sidón","Saïda"],"Tyre":["Tyros","Tiro","Tyr"],"Moscow":["Moskau","Moscú","Moscou"],"Saint Petersburg":["Sankt Petersburg","San Petersburgo","Saint-Pétersbourg"],"Kaliningrad":["Kaliningrad","Kaliningrado","Kaliningrad"],"Montreal":["Montreal","Montreal","Montréal"],"Beijing":["Peking","Pekín","Pékin"],"Shanghai":["Shanghai","Shanghái","Shanghai"],"Guangzhou":["Guangzhou","Cantón","Canton"],"Washington":["Washington","Washington","Washington"],"New York":["New York","Nueva York","New York"],"Mexico City":["Mexiko-Stadt","Ciudad de México","Mexico"],"New Delhi":["Neu-Delhi","Nueva Delhi","New Delhi"],"Kuwait City":["Kuwait-Stadt","Ciudad de Kuwait","Koweït"],"Baghdad":["Bagdad","Bagdad","Bagdad"],"Basra":["Basra","Basora","Bassorah"],"Mosul":["Mossul","Mosul","Mossoul"],"Amman":["Amman","Amán","Amman"],"Aqaba":["Akaba","Áqaba","Aqaba"],"Gaza":["Gaza","Gaza","Gaza"],"Sydney":["Sydney","Sídney","Sydney"]};
+
+/* ---------- language: 7 languages; the page is written in Arabic and translated in place ---------- */
+const LANGS=[["ar","العربية"],["en","English"],["zh","中文"],["ru","Русский"],["de","Deutsch"],["es","Español"],["fr","Français"]];
+let LANG="ar";try{const v=localStorage.getItem("hisban-lang");if(LANGS.some(l=>l[0]===v))LANG=v}catch(e){}
+const LI=["en","zh","ru","de","es","fr"].indexOf(LANG);
+const LOCALE={ar:"ar-DZ",en:"en-GB",zh:"zh-CN",ru:"ru-RU",de:"de-DE",es:"es-ES",fr:"fr-FR"}[LANG];
+document.documentElement.lang=LANG;document.documentElement.dir=LANG==="ar"?"rtl":"ltr";
+function countryName(ar){return LI<0?ar:((I18N_COUNTRY[ar]||[])[LI]||ar)}
+function cityName(c,k,ar){if(LI<0)return ar;const e=(I18N_CITY[c]||[])[k];if(!e)return ar;const[en,zh,ru]=e.split("|");
+  if(LI===0)return en;if(LI===1)return zh;if(LI===2)return ru;const x=I18N_CITY_X[en];return x?x[LI-3]:en}
+const HAS_AR=/[؀-ۿ]/,TR_ATTRS=["placeholder","aria-label","title","label"];
+let TR_RE=null;
+if(LI>=0){const keys=Object.keys(I18N_UI).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+  TR_RE=new RegExp("(?<![\\u0621-\\u064A\\u0640])(?:"+keys.join("|")+")(?![\\u0621-\\u064A\\u0640\\u064B-\\u0652])","g")}
+const tr=s=>LI<0||!HAS_AR.test(s)?s:s.replace(TR_RE,m=>I18N_UI[m][LI]);
+function trAttrs(el){for(const a of TR_ATTRS){const v=el.getAttribute(a);if(v&&HAS_AR.test(v)){const t=tr(v);if(t!==v)el.setAttribute(a,t)}}}
+function trNode(n){if(n.nodeType===3){const v=n.nodeValue;if(HAS_AR.test(v)){const t=tr(v);if(t!==v)n.nodeValue=t}}
+  else if(n.nodeType===1&&n.tagName!=="SCRIPT"&&n.tagName!=="STYLE"){trAttrs(n);for(const c of n.childNodes)trNode(c)}}
+(()=>{const sel=document.getElementById("lang");sel.innerHTML=LANGS.map(([k,n])=>`<option value="${k}"${k===LANG?" selected":""}>${n}</option>`).join("");
+  sel.onchange=()=>{try{localStorage.setItem("hisban-lang",sel.value)}catch(e){}location.reload()};
+  if(LI<0)return;document.title=tr(document.title);trNode(document.body);
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==="childList")m.addedNodes.forEach(trNode);else if(m.type==="characterData")trNode(m.target);else trAttrs(m.target)}})
+    .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:TR_ATTRS})})();
+</script>
 <script>
 /* ---------- HISBAN Clock 1.0 ---------- */
 // country outlines & extreme points from Natural Earth (via datasets/geo-countries), de-facto borders; small far-off islands left out
@@ -257,12 +564,12 @@ function tzOff(zone,lon){try{const f=tzFmt[zone]||(tzFmt[zone]=new Intl.DateTime
 let co=store.get("hisban-country");if(co==null||!COUNTRIES[co])co=0;
 let CITIES=[],MINE=0,tzStamp=0;
 function buildCities(){const p=fixPos(fix)||[CITY_DB[co][0][1],CITY_DB[co][0][2]];
-  CITIES=CITY_DB[co].map(c=>[c[0],c[1],c[2],tzOff(c[3],c[2]),c[3]]);CITIES.push(["موقعي الحالي",p[0],p[1],devTz]);MINE=CITIES.length-1;tzStamp=Date.now()}
+  CITIES=CITY_DB[co].map((c,k)=>[cityName(co,k,c[0]),c[1],c[2],tzOff(c[3],c[2]),c[3]]);CITIES.push(["موقعي الحالي",p[0],p[1],devTz]);MINE=CITIES.length-1;tzStamp=Date.now()}
 function refreshTz(){if(Date.now()-tzStamp<6e4)return;CITIES.forEach(c=>{if(c[4])c[3]=tzOff(c[4],c[2])});tzStamp=Date.now()}
 buildCities();
 let ci=store.get("hisban-ci");if(ci==null||!CITIES[ci])ci=fix?MINE:0;
 const sel=$("city"),csel=$("country");
-csel.innerHTML=["الدول العربية","دول ذات امتداد جغرافي كبير"].map((g,gi)=>`<optgroup label="${g}">`+COUNTRIES.map((c,i)=>c[1]===gi?`<option value="${i}">${c[0]}</option>`:"").join("")+`</optgroup>`).join("");
+csel.innerHTML=["الدول العربية","دول ذات امتداد جغرافي كبير"].map((g,gi)=>`<optgroup label="${g}">`+COUNTRIES.map((c,i)=>c[1]===gi?`<option value="${i}">${countryName(c[0])}</option>`:"").join("")+`</optgroup>`).join("");
 csel.value=co;
 function fillCities(){sel.innerHTML="";CITIES.forEach((c,i)=>sel.add(new Option(c[0],i)));sel.value=ci}
 fillCities();
@@ -347,9 +654,18 @@ function compassFrame(){
     const st=$("cmpState");if(compassOffset||headingAbs){st.className="badge ok";st.textContent="تعمل"}else{st.className="badge warn";st.textContent="تحتاج معايرة"}}
   requestAnimationFrame(compassFrame);
 }
-$("cmpOpen").onclick=()=>{const p=$("cmpPanel"),open=p.hidden;p.hidden=!open;$("cmpOpen").setAttribute("aria-expanded",open);
-  if(open)p.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
-  if(!open&&compassOn)$("cmpBtn").click()};
+/* ---------- swipeable pages ---------- */
+(()=>{const pg=$("pager"),tabs=[...document.querySelectorAll(".tabs button")],dots=[...document.querySelectorAll(".dots i")];
+  const idx=()=>Math.round(Math.abs(pg.scrollLeft)/pg.clientWidth);
+  const mark=i=>{tabs.forEach((t,k)=>t.setAttribute("aria-selected",k===i));dots.forEach((d,k)=>d.classList.toggle("on",k===i));
+    pg.querySelectorAll(".page").forEach((p,k)=>p.setAttribute("aria-hidden",k!==i));try{localStorage.setItem("hisban-page",i)}catch(e){}
+    if(i!==2&&compassOn)$("cmpBtn").click()};
+  const go=(i,smooth)=>{const dir=getComputedStyle(pg).direction==="rtl"?-1:1;pg.scrollTo({left:dir*i*pg.clientWidth,behavior:smooth&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"auto"});mark(i)};
+  tabs.forEach((t,i)=>t.onclick=()=>go(i,true));
+  let tmr;pg.addEventListener("scroll",()=>{clearTimeout(tmr);tmr=setTimeout(()=>mark(idx()),90)},{passive:true});
+  addEventListener("resize",()=>go(idx(),false));
+  let start=0;try{start=+localStorage.getItem("hisban-page")||0}catch(e){}
+  requestAnimationFrame(()=>go(Math.min(3,Math.max(0,start)),false));})();
 $("cmpBtn").onclick=async()=>{
   if(compassOn){compassOn=false;oriStop("compass");$("cmpBtn").textContent="تشغيل البوصلة";$("cmpCard").setAttribute("transform","");document.querySelectorAll("#cmp .cl").forEach(el=>el.removeAttribute("transform"));$("cmpDeg").textContent="—";$("cmpDir").textContent="البوصلة متوقفة";$("cmpAim").textContent="";const st=$("cmpState");st.className="badge warn";st.textContent="متوقفة";return}
   if(!window.isSecureContext){$("cmpDir").textContent="البوصلة تحتاج أن تُفتح الصفحة عبر https.";return}
@@ -367,7 +683,7 @@ function arc(r,a1,a2){const s=P(r,a1),e=P(r,a2),span=((a2-a1)%360+360)%360;retur
 const XD=[["n","⬆ أقصى الشمال"],["s","⬇ أقصى الجنوب"],["e","➡ أقصى الشرق"],["w","⬅ أقصى الغرب"],["c","◎ الوسط"]];
 let mapCo=-1;
 function drawMap(){const [,,path,pts]=COUNTRIES[co];mapCo=co;
-  const lab=[["شمال",0,-9],["جنوب",0,15],["شرق",9,4],["غرب",-9,4],["وسط",0,-9]];
+  const lab=LI<0?[["شمال",0,-9],["جنوب",0,15],["شرق",9,4],["غرب",-9,4],["وسط",0,-9]]:[["شمال",0,-9],["جنوب",0,15],["شرق",-6,-9],["غرب",6,-9],["وسط",0,-9]];
   $("xmap").innerHTML=`<defs><pattern id="mg" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="rgba(232,190,92,.07)"/></pattern></defs>
    <rect width="300" height="230" fill="url(#mg)"/>
    <path d="${path}" fill="rgba(232,190,92,.10)" stroke="var(--gold)" stroke-width="1.1" stroke-linejoin="round"/>`+
@@ -378,7 +694,7 @@ function extAngle(lat,lon){const tz=Math.round(lon/15),L=localNow(tz),s=sun(L.d,
   const c=(Math.sin(-.833*rad)-Math.sin(lat*rad)*Math.sin(s.dec))/(Math.cos(lat*rad)*Math.cos(s.dec));
   return c>1?"ليل قطبي":c<-1?"نهار قطبي":husban(L.h,s.rise).toFixed(4)+"°"}
 const fmtHMS=h=>{h=((h%24)+24)%24;const t=Math.round(h*3600)%86400;return pad2(Math.floor(t/3600))+":"+pad2(Math.floor(t%3600/60))+":"+pad2(t%60)};
-function renderExt(){const pts=COUNTRIES[co][3];if(mapCo!==co){drawMap();$("extName").textContent=COUNTRIES[co][0]}
+function renderExt(){const pts=COUNTRIES[co][3];if(mapCo!==co){drawMap();$("extName").textContent=countryName(COUNTRIES[co][0])}
   $("xg").innerHTML=[0,2,4,3,1].map(i=>{const q=pts[i],v=extAngle(q[0],q[1]);return`<div class="xr ${XD[i][0]}"><span class="dr">${XD[i][1]}</span><span class="co">${q[0].toFixed(2)}, ${q[1].toFixed(2)}</span><span class="an${v.endsWith("°")?"":" polar"}">${v}</span></div>`}).join("");}
 function tick(){
   fix=loadFix()||fix;
@@ -408,6 +724,7 @@ function tick(){
     <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
    </defs>
+   <circle cx="150" cy="150" r="159" fill="rgba(5,14,46,.86)" stroke="#e8be5c" stroke-opacity=".5" stroke-width="1.5"/>
    <circle cx="150" cy="150" r="156" fill="none" stroke="var(--gold)" stroke-opacity=".25" stroke-width="6" filter="url(#soft)"/>
    <circle cx="150" cy="150" r="152" fill="none" stroke="var(--gold)" stroke-width="2.4" filter="url(#glow)"/>
    ${deg5}
@@ -438,8 +755,8 @@ function tick(){
   $("cities").innerHTML=CITIES.slice(0,MINE).map((c,i)=>{const L=localNow(c[3]),s=sun(L.d,c[1],c[2],c[3]);
     return`<div class="city${i===ci?" on":""}"><div class="nm">${c[0]}</div><div class="an num">${husban(L.h,s.rise).toFixed(4)}°</div></div>`}).join("");
   const ld=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),12));
-  try{$("greg").textContent=new Intl.DateTimeFormat("ar-DZ",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(ld)}catch(e){}
-  try{$("hijri").textContent=new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(ld)}catch(e){}
+  try{$("greg").textContent=new Intl.DateTimeFormat(LOCALE,{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(ld)}catch(e){}
+  try{$("hijri").textContent=new Intl.DateTimeFormat(LANG==="ar"?"ar-SA-u-ca-islamic-umalqura-nu-latn":LOCALE+"-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(ld)}catch(e){}
   renderCompass(S,lat,lon,az,alt);
   renderLoc();
 }

@@ -1,6 +1,6 @@
 // HISBAN Clock offline cache: network first, cached copy when there is no network
-const CACHE = "hisban-clock-1.1.1";
-const FILES = ["./", "./index.html", "./hisban-core.js", "./manifest.json", "./privacy.html", "./islamic.html", "./manifest-islamic.json", "./icon-192.png", "./icon-512.png"];
+const CACHE = "hisban-clock-1.4.0";
+const FILES = ["./", "./index.html", "./hisban-core.js", "./manifest.json", "./privacy.html", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
   self.skipWaiting();
